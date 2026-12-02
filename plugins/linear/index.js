@@ -1,9 +1,14 @@
-/** Linear: lists your open Linear issues through layer8's Linear connection, opens them, and starts a layer8 task from one. */
+/** Linear: lists your open Linear issues through layer8's Linear connection, shows the issue linked to the focused task, and starts a layer8 task from one. */
 export default function setup(sdk) {
   const { React, ui, icons } = sdk;
   const h = React.createElement;
   const linear = sdk.connection?.("linear");
   const issueFields = "id identifier title url branchName description state { name } team { name }";
+  const detailFields = `id identifier title url description priorityLabel state { name type } assignee { name } project { name }
+    cycle { number } labels { nodes { name } } comments(first: 10) { nodes { body createdAt user { name } } }`;
+  const stateTone = { started: "text-wait", completed: "text-ok", canceled: "text-bad" };
+
+  const linearId = (link) => link?.url?.match(/^https:\/\/linear\.app\/[^/]+\/issue\/([A-Z][A-Z0-9]*-\d+)/)?.[1] ?? null;
 
   async function gql(query, variables) {
     const res = await linear.fetch("/graphql", {
@@ -26,10 +31,32 @@ export default function setup(sdk) {
       (d) => d.searchIssues.nodes,
     );
 
+  const issueDetail = (id) => gql(`query($id: String!) { issue(id: $id) { ${detailFields} } }`, { id }).then((d) => d.issue);
+
+  const facts = (pairs) => pairs.filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`).join(" · ");
+
   function ticket(issue) {
-    const lines = [`# ${issue.identifier} ${issue.title}`, "", `- **Linear:** [${issue.identifier}](${issue.url})`, `- **State:** ${issue.state.name}`];
+    const lines = [`# ${issue.identifier} ${issue.title}`, "", `- **Linear:** [${issue.identifier}](${issue.url})`,
+      `- ${facts([["State", issue.state.name], ["Priority", issue.priorityLabel], ["Assignee", issue.assignee?.name]])}`];
+    const more = facts([["Labels", issue.labels?.nodes.map((l) => l.name).join(", ")], ["Project", issue.project?.name], ["Cycle", issue.cycle?.number]]);
+    if (more) lines.push(`- ${more}`);
     if (issue.description?.trim()) lines.push("", "## Description", "", issue.description.trim());
+    const comments = issue.comments?.nodes ?? [];
+    if (comments.length) lines.push("", "## Comments", ...comments.map((c) => `- **${c.user?.name ?? "Someone"}**, ${c.createdAt.slice(0, 10)}: ${c.body.trim()}`));
     return lines.join("\n") + "\n";
+  }
+
+  async function taskOf(addr) {
+    if (addr?.startsWith("task:")) return addr;
+    if (addr?.startsWith("artifact:")) return `task:${addr.slice("artifact:".length).split("/")[0]}`;
+    if (addr?.startsWith("session:")) return (await sdk.get(addr, 0)).fields.task ?? null;
+    return null;
+  }
+
+  async function linkedIssue(taskAddr) {
+    const root = taskAddr.slice("task:".length).split("/")[0];
+    const id = linearId((await sdk.get(taskAddr, 0)).fields.link) ?? (taskAddr === `task:${root}` ? null : linearId((await sdk.get(`task:${root}`, 0)).fields.link));
+    return id && { root, id };
   }
 
   async function startTask(project, issue) {
@@ -74,6 +101,58 @@ export default function setup(sdk) {
     );
   }
 
+  function LinkedIssue() {
+    const focus = sdk.useFocus();
+    const [issue, setIssue] = React.useState(null);
+    const [error, setError] = React.useState(null);
+
+    React.useEffect(() => {
+      let live = true;
+      setIssue(null);
+      setError(null);
+      taskOf(focus)
+        .then((task) => task && linkedIssue(task))
+        .then((linked) => linked && issueDetail(linked.id).then((detail) => {
+          if (!live) return;
+          setIssue(detail);
+          sdk.do([{ target: `artifact:${linked.root}/01-ticket.md`, action: "write", args: { content: ticket(detail) } }])
+            .then(([r]) => r.ok || sdk.notify(r.message, "error"));
+        }))
+        .catch((e) => live && setError(e.message));
+      return () => { live = false; };
+    }, [focus]);
+
+    if (error) return h("p", { className: "text-bad" }, error);
+    if (!issue) return null;
+    return h(
+      "div",
+      { className: "grid gap-1 rounded-md border bg-card p-2" },
+      h("div", { className: "flex items-center gap-2" },
+        h("span", { className: "font-mono text-[11px] text-muted-foreground" }, issue.identifier),
+        h("span", { className: "min-w-0 flex-1 truncate font-medium", title: issue.title }, issue.title),
+        h(ui.Button, { variant: "ghost", size: "icon-sm", title: "Open in Linear", onClick: () => sdk.openUrl(issue.url) }, h(icons.ExternalLink)),
+      ),
+      h("p", { className: "text-[12px] text-muted-foreground" },
+        h("span", { className: stateTone[issue.state.type] ?? "text-muted-foreground" }, issue.state.name),
+        [issue.priorityLabel, issue.assignee?.name, issue.project?.name].filter(Boolean).map((v) => ` · ${v}`).join("")),
+      issue.labels.nodes.length > 0 && h("div", { className: "flex flex-wrap gap-1" },
+        issue.labels.nodes.map((l) => h(ui.Badge, { key: l.name, variant: "outline" }, l.name))),
+      issue.description?.trim() && h("p", { className: "line-clamp-6 whitespace-pre-wrap text-[12px]" }, issue.description.trim()),
+    );
+  }
+
+  function LinearBadge({ addr }) {
+    const id = linearId(sdk.useNode(addr, 0)?.fields.link);
+    if (!id) return null;
+    const show = (e) => {
+      e.stopPropagation();
+      sdk.focus(addr);
+      sdk.openPanel("linear");
+    };
+    return h("button", { type: "button", title: `Linear ${id}`, "aria-label": `Linear ${id}`, onClick: show },
+      h(icons.Ticket, { className: "size-3.5 text-muted-foreground" }));
+  }
+
   function Linear() {
     const { state } = linear.use();
     const connected = state === "connected";
@@ -104,6 +183,7 @@ export default function setup(sdk) {
       { className: "flex h-full flex-col gap-2 overflow-auto p-3" },
       h("span", { className: "truncate text-muted-foreground" }, mine ? `Linear · ${mine.viewer}` : "Linear"),
       error && h("p", { className: "text-bad" }, error),
+      h(LinkedIssue),
       h("label", { className: "grid gap-1 text-[12px] text-muted-foreground" }, "Start tasks in",
         h(ui.NativeSelect, { value: project, "aria-label": "Project", onChange: (e) => setChosen(e.target.value) },
           projects.map((p) => h("option", { key: p.addr, value: p.addr }, p.title)),
@@ -123,4 +203,5 @@ export default function setup(sdk) {
 
   sdk.registerPanel({ id: "linear", title: "Linear", icon: "Ticket", component: linear ? Linear : Outdated, defaultPosition: "left" });
   sdk.registerCommand({ id: "linear.show", title: "Show Linear issues", run: () => sdk.openPanel("linear") });
+  sdk.registerBadge?.({ id: "issue", title: "Linear issue", on: "task", component: LinearBadge });
 }
