@@ -2,15 +2,28 @@
   "name": "layer8 plugins",
   "plugins": [
     {
+      "id": "6f1c2a9e-3b7d-4c55-9a40-2d8e7b1f0c11",
       "name": "linear",
       "description": "Your open Linear issues, search, the issue linked to the focused task, and start a layer8 task from an issue.",
-      "version": "1.2.0",
-      "file": "plugins/linear/index.js"
+      "version": "1.3.0",
+      "file": "plugins/linear/index.js",
+      "connection": {
+        "title": "Linear",
+        "api": "https://api.linear.app",
+        "oauth": {
+          "clientId": "e95dee155b156088fd77ec7340193b48",
+          "authorizeUrl": "https://linear.app/oauth/authorize",
+          "tokenUrl": "https://api.linear.app/oauth/token",
+          "revokeUrl": "https://api.linear.app/oauth/revoke",
+          "scopes": "read,write"
+        }
+      }
     },
     {
+      "id": "988198b3-0965-4512-b176-2e6cbe8f9357",
       "name": "task-board",
       "description": "A kanban of every task and sub-task across projects, by workflow step or status",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "plugins/task-board/index.js"
     }
   ]

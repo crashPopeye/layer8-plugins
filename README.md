@@ -9,7 +9,7 @@ The default plugin source for [layer8](https://github.com/crashPopeye/layer8): p
 
 | Plugin | What it does | Needs |
 |---|---|---|
-| [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md`. A badge marks linked tasks, and the panel shows the focused task's issue, refreshing `01-ticket.md` with its state, labels and comments | The Linear connection (**Settings › Connections**) |
+| [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md`. A badge marks linked tasks, and the panel shows the focused task's issue, refreshing `01-ticket.md` with its state, labels and comments | Its own Linear connection: **Connect**, approve in Linear, done |
 | [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
@@ -33,7 +33,7 @@ sequenceDiagram
   participant GH as this repo (main)
   participant W as layer8 window
   S->>GH: GET layer8-plugins.json
-  GH-->>S: [{name:"linear", version:"1.0.0", file:"plugins/linear/index.js"}]
+  GH-->>S: [{id:"6f1c2a9e-…", name:"linear", version:"1.3.0", file:"plugins/linear/index.js", connection:{…}}]
   S->>GH: GET plugins/linear/index.js
   S->>S: write ~/.layer8/plugins/linear.js
   W->>W: import → setup(sdk) → panel "linear", command "linear.show"
@@ -48,12 +48,35 @@ scripts/validate.mjs  the check CI runs on every PR
 Each entry in `layer8-plugins.json`:
 
 ```json
-{ "name": "linear", "description": "Your open Linear issues; start a task from one", "version": "1.0.0", "file": "plugins/linear/index.js" }
+{
+  "id": "6f1c2a9e-3b7d-4c55-9a40-2d8e7b1f0c11",
+  "name": "linear",
+  "description": "Your open Linear issues; start a task from one",
+  "version": "1.3.0",
+  "file": "plugins/linear/index.js",
+  "connection": {
+    "title": "Linear",
+    "api": "https://api.linear.app",
+    "oauth": {
+      "clientId": "e95dee155b156088fd77ec7340193b48",
+      "authorizeUrl": "https://linear.app/oauth/authorize",
+      "tokenUrl": "https://api.linear.app/oauth/token",
+      "revokeUrl": "https://api.linear.app/oauth/revoke",
+      "scopes": "read,write"
+    }
+  }
+}
 ```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | A UUID chosen once and never changed. layer8 keys the plugin, its settings and its connection by it. |
+| `name`, `description`, `version`, `file` | yes | Folder name, Settings text, semver, entry file. |
+| `connection` | no | The OAuth service the plugin calls. layer8 runs the sign-in and keeps the token; the plugin only gets responses. |
 
 ## Privacy
 
-Plugins never hold your tokens. You sign in once per service in **Settings › Connections**, where layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** revokes it.
+Plugins never hold your tokens. A plugin declares its service in its listing, and you sign in once with its **Connect** button. layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** revokes it.
 
 ## Contributing
 

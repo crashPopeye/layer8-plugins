@@ -1,8 +1,8 @@
-/** Linear: lists your open Linear issues through layer8's Linear connection, shows the issue linked to the focused task, and starts a layer8 task from one. */
+/** Linear: lists your open Linear issues through its own Linear connection, shows the issue linked to the focused task, and starts a layer8 task from one. */
 export default function setup(sdk) {
   const { React, ui, icons } = sdk;
   const h = React.createElement;
-  const linear = sdk.connection?.("linear");
+  const linear = sdk.connection?.();
   const issueFields = "id identifier title url branchName description state { name } team { name }";
   const detailFields = `id identifier title url description priorityLabel state { name type } assignee { name } project { name }
     cycle { number } labels { nodes { name } } comments(first: 10) { nodes { body createdAt user { name } } }`;
