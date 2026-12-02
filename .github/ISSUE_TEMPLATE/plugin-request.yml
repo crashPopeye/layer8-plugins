@@ -20,7 +20,7 @@ body:
     id: api
     attributes:
       label: API and auth
-      description: Does the API allow browser calls (CORS)? Can a user create a personal token? Links help.
+      description: Does the service support OAuth for desktop apps (PKCE or device flow)? Links to its API and auth docs help.
   - type: checkboxes
     id: build
     attributes:

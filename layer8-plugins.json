@@ -4,7 +4,7 @@
     {
       "name": "linear",
       "description": "Your open Linear issues, search, and start a layer8 task from an issue.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "file": "plugins/linear.js"
     },
     {

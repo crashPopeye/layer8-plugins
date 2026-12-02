@@ -51,7 +51,7 @@ The validator checks the items marked ✓. Reviewers check the rest.
 - ✓ **The first line is a doc comment**: `/** Name: what it does */`. Add no other comments unless an algorithm is genuinely complex.
 - **UI**: use `const h = React.createElement` and small function components. Use only `sdk.ui` components and the theme tokens (`bg-card`, `text-muted-foreground`, `text-ok`, `text-wait`, `text-bad`), never hard-coded colours. Fill the panel with `h-full`.
 - **Ids**: the panel id is the plugin name, and the ⌘K command is `<name>.show`.
-- **Credentials**: the user pastes a personal token on a connect screen. Store it in `localStorage` under `layer8.<name>.token` and offer a "Forget" button. Never ship a token. Send it only to the service it belongs to.
+- **Credentials**: never ask the user to paste a token, and never store one. Call the service with `sdk.connection("<service>")` in `setup`, then `.fetch(path, init)` with a path relative to the service's API. Use `.use()` for the state, and when it is not `connected`, show a **Connect** button that calls `.connect()`. layer8 connects `linear` and `github`. For any other service, [request a connection](https://github.com/crashPopeye/layer8/issues/new) first.
 - **Errors**: show API errors in `text-bad`, with the API's own message.
 - **Starting a task from an item** follows this sequence: `create-task` on the chosen project → `set-link` → write `artifact:<task>/01-ticket.md` → `sdk.focus` → `sdk.notify`. [`plugins/linear.js`](plugins/linear.js) is the reference.
 - **Size**: aim for about 150 lines. If a plugin needs much more, split the feature or discuss it in an issue first.
@@ -89,7 +89,7 @@ A reviewer looks for:
 
 | Area | Question |
 |---|---|
-| Safety | Is the token stored only under `layer8.<name>.token` and sent only to its own API? Does the plugin load any remote code? |
-| Rules | Does it use theme tokens only, the right ids, a connect screen with Forget, and errors in `text-bad`? |
+| Safety | Does it reach its service only through `sdk.connection`, with no token prompt or stored key? Does the plugin load any remote code? |
+| Rules | Does it use theme tokens only, the right ids, a Connect button when the connection isn't connected, and errors in `text-bad`? |
 | Scope | Does it do one thing well, in about 150 lines? |
 | Works | Does it load, and does the main flow work against the real API? |
