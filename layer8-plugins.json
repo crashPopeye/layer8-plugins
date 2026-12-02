@@ -6,6 +6,12 @@
       "description": "Your open Linear issues, search, and start a layer8 task from an issue.",
       "version": "1.0.0",
       "file": "plugins/linear.js"
+    },
+    {
+      "name": "task-board",
+      "description": "A kanban of every task and sub-task across projects, by workflow step or status",
+      "version": "1.0.0",
+      "file": "plugins/task-board.js"
     }
   ]
 }
