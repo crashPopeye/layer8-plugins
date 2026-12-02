@@ -46,12 +46,17 @@ flowchart LR
 The validator checks the items marked ✓. Reviewers check the rest.
 
 - ✓ **One folder**, `plugins/<name>/`, where `name` is lowercase letters, digits and `-`. Nothing else goes in `plugins/`, and a plugin never touches another plugin's folder. Its entry is `plugins/<name>/index.js`: the only file layer8 installs. It is an ES module with `export default function setup(sdk)`. It has no `import` and no build step: everything comes from `sdk`. Read the SDK with `layer8 get ui:plugins`.
-- ✓ **Listed** in `layer8-plugins.json` as `{name, description, version, file}`, with `file` set to `plugins/<name>/index.js` and a size of at most 1 MB.
+- ✓ **Listed** in `layer8-plugins.json` as `{id, name, description, version, file}`, with `file` set to `plugins/<name>/index.js` and a size of at most 1 MB.
+- ✓ **A stable `id`**: a lowercase UUID (`uuidgen | tr A-Z a-z`), unique in the index, chosen once and never changed. layer8 keys the plugin's settings and connection by it.
 - ✓ **Bump `version`** (semver) on every change in the folder. Settings offers users an Update only when the version changes. Use a patch bump for fixes, a minor bump for features, and a major bump when you break saved settings.
 - ✓ **The first line is a doc comment**: `/** Name: what it does */`. Add no other comments unless an algorithm is genuinely complex.
 - **UI**: use `const h = React.createElement` and small function components. Use only `sdk.ui` components and the theme tokens (`bg-card`, `text-muted-foreground`, `text-ok`, `text-wait`, `text-bad`), never hard-coded colours. Fill the panel with `h-full`.
 - **Ids**: the panel id is the plugin name, and the ⌘K command is `<name>.show`.
-- **Credentials**: never ask the user to paste a token, and never store one. Call the service with `sdk.connection("<service>")` in `setup`, then `.fetch(path, init)` with a path relative to the service's API. Use `.use()` for the state, and when it is not `connected`, show a **Connect** button that calls `.connect()`. layer8 connects `linear` and `github`. For any other service, [request a connection](https://github.com/crashPopeye/layer8/issues/new) first.
+- **Credentials**: never ask the user to paste a token or key, and never store one. Declare the service in the listing's `connection` (below), call `sdk.connection()` in `setup`, then `.fetch(path, init)` with a path relative to `connection.api`. Use `.use()` for the state, and when it is not `connected`, show a **Connect** button that calls `.connect()`.
+- ✓ **`connection`**, when the plugin calls an OAuth service: `title`, `api`, and `oauth` with `clientId`, `authorizeUrl`, `tokenUrl`, optional `revokeUrl` and `scopes`. Every URL is `https://`. To set it up:
+  1. Create an OAuth app with the provider and make it **public** (PKCE, no client secret). The client id is public and belongs in the listing; never add a secret.
+  2. Register the callback `http://127.0.0.1:7979/oauth/callback/<id>`, with your plugin's `id`.
+  3. Put the app's client id, URLs and scopes in `connection`. [`linear`](layer8-plugins.json) is the reference.
 - **Errors**: show API errors in `text-bad`, with the API's own message.
 - **Starting a task from an item** follows this sequence: `create-task` on the chosen project → `set-link` → write `artifact:<task>/01-ticket.md` → `sdk.focus` → `sdk.notify`. [`plugins/linear/index.js`](plugins/linear/index.js) is the reference.
 - **Size**: aim for about 150 lines. If a plugin needs much more, split the feature or discuss it in an issue first.
@@ -76,7 +81,7 @@ export default function setup(sdk) {
 ```
 
 ```json
-{ "name": "sentry", "description": "Your unresolved Sentry issues; start a task from one", "version": "1.0.0", "file": "plugins/sentry/index.js" }
+{ "id": "<uuidgen | tr A-Z a-z>", "name": "sentry", "description": "Your unresolved Sentry issues; start a task from one", "version": "1.0.0", "file": "plugins/sentry/index.js" }
 ```
 
 Then add a row to the plugin table in [README.md](README.md).
