@@ -3,14 +3,14 @@
 [![validate](https://github.com/crashPopeye/layer8-plugins/actions/workflows/validate.yml/badge.svg)](https://github.com/crashPopeye/layer8-plugins/actions/workflows/validate.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-The default plugin source for [layer8](https://github.com/crashPopeye/layer8): panels for the tools most teams already use. Each plugin is a single JavaScript file. It installs in one click and updates from Settings.
+The default plugin source for [layer8](https://github.com/crashPopeye/layer8): panels for the tools most teams already use. Each plugin lives in its own folder. It installs in one click and updates from Settings.
 
 ## Plugins
 
 | Plugin | What it does | Needs |
 |---|---|---|
-| [`linear`](plugins/linear.js) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md` | The Linear connection (**Settings › Connections**) |
-| [`task-board`](plugins/task-board.js) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
+| [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md` | The Linear connection (**Settings › Connections**) |
+| [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
 
@@ -33,22 +33,22 @@ sequenceDiagram
   participant GH as this repo (main)
   participant W as layer8 window
   S->>GH: GET layer8-plugins.json
-  GH-->>S: [{name:"linear", version:"1.0.0", file:"plugins/linear.js"}]
-  S->>GH: GET plugins/linear.js
+  GH-->>S: [{name:"linear", version:"1.0.0", file:"plugins/linear/index.js"}]
+  S->>GH: GET plugins/linear/index.js
   S->>S: write ~/.layer8/plugins/linear.js
   W->>W: import → setup(sdk) → panel "linear", command "linear.show"
 ```
 
 ```
 layer8-plugins.json   the index layer8 reads
-plugins/<name>.js     one ES module per plugin, no imports, no build
+plugins/<name>/       one folder per plugin; index.js is the ES module layer8 installs
 scripts/validate.mjs  the check CI runs on every PR
 ```
 
 Each entry in `layer8-plugins.json`:
 
 ```json
-{ "name": "linear", "description": "Your open Linear issues; start a task from one", "version": "1.0.0", "file": "plugins/linear.js" }
+{ "name": "linear", "description": "Your open Linear issues; start a task from one", "version": "1.0.0", "file": "plugins/linear/index.js" }
 ```
 
 ## Privacy

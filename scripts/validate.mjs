@@ -1,6 +1,6 @@
 /** Validates layer8-plugins.json and every plugin it lists; with a base ref, also requires a version bump for each changed plugin. */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 
 const INDEX = "layer8-plugins.json";
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
@@ -29,7 +29,7 @@ function checkPlugin(p, seen) {
   if (seen.has(p.name)) fail(where, "duplicate name");
   seen.add(p.name);
   if (!SEMVER.test(p.version ?? "")) fail(where, `version "${p.version}" is not semver`);
-  if (p.file !== `plugins/${p.name}.js`) fail(where, `file must be plugins/${p.name}.js`);
+  if (p.file !== `plugins/${p.name}/index.js`) fail(where, `file must be plugins/${p.name}/index.js`);
   if (!existsSync(p.file ?? "")) return fail(where, `${p.file} does not exist`);
   if (statSync(p.file).size > MAX_BYTES) fail(where, `${p.file} is over 1 MB`);
 
@@ -46,10 +46,14 @@ function checkPlugin(p, seen) {
 
 function checkBumps(plugins) {
   const before = new Map(indexAt(base).map((p) => [p.name, p.version]));
-  const changed = new Set(git("diff", "--name-only", `${base}...HEAD`).split("\n"));
+  const changed = git("diff", "--name-status", "-M", `${base}...HEAD`)
+    .split("\n")
+    .filter((l) => !l.startsWith("R100"))
+    .flatMap((l) => l.split("\t").slice(1));
   for (const p of plugins) {
-    if (changed.has(p.file) && before.has(p.name) && before.get(p.name) === p.version) {
-      fail(p.name, `${p.file} changed but version is still ${p.version}; bump it so users get the update`);
+    const dir = `plugins/${p.name}/`;
+    if (changed.some((f) => f.startsWith(dir)) && before.get(p.name) === p.version) {
+      fail(p.name, `${dir} changed but version is still ${p.version}; bump it so users get the update`);
     }
   }
 }
@@ -65,6 +69,9 @@ if (index) {
   if (!Array.isArray(index.plugins)) fail(INDEX, '"plugins" must be an array');
   const seen = new Set();
   for (const p of index.plugins ?? []) checkPlugin(p, seen);
+  for (const entry of readdirSync("plugins", { withFileTypes: true })) {
+    if (!entry.isDirectory() || !seen.has(entry.name)) fail(`plugins/${entry.name}`, "every entry in plugins/ must be a folder listed in the index");
+  }
   if (base) checkBumps(index.plugins ?? []);
 }
 
