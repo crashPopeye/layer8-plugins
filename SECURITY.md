@@ -1,6 +1,6 @@
 # Security policy
 
-Plugins run inside the layer8 window and handle API tokens for services like Linear. A bug can leak a token or act on a user's account, so please report security issues privately.
+Plugins run inside the layer8 window and act on services like Linear through layer8's connections. A bug can act on a user's account or expose their data, so please report security issues privately.
 
 ## Reporting
 
@@ -10,7 +10,7 @@ Please include the plugin and its version, what an attacker could do, and steps 
 
 ## In scope
 
-- A plugin that sends a token anywhere other than its own service, or stores it outside `layer8.<name>.token`
+- A plugin that asks for, stores or sends a token instead of using `sdk.connection`
 - A plugin that loads or runs remote code
 - Injection from API data into the panel, for example an issue title rendered as HTML
 - A change to `layer8-plugins.json` that points a listing at a file outside this repo

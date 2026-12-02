@@ -9,7 +9,7 @@ The default plugin source for [layer8](https://github.com/crashPopeye/layer8): p
 
 | Plugin | What it does | Needs |
 |---|---|---|
-| [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md` | A Linear personal API key |
+| [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md` | The Linear connection (**Settings › Connections**) |
 | [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
@@ -53,7 +53,7 @@ Each entry in `layer8-plugins.json`:
 
 ## Privacy
 
-Plugins run in your layer8 window. A token you paste stays in that window's `localStorage` and is sent only to the service it belongs to. Nothing goes through this repo or through any server of ours. Each plugin's connect screen has a **Forget** button that removes the token.
+Plugins never hold your tokens. You sign in once per service in **Settings › Connections**, where layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** revokes it.
 
 ## Contributing
 
