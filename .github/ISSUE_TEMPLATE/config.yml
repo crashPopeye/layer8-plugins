@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug in layer8 itself
+    url: https://github.com/crashPopeye/layer8/issues
+    about: The app, the plugin SDK or Settings › Plugins. This repo only holds the plugins.
+  - name: Security issue
+    url: https://github.com/crashPopeye/layer8-plugins/security/advisories/new
+    about: Report it privately, never in a public issue.

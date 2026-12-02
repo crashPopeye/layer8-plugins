@@ -1,0 +1,40 @@
+name: Plugin bug
+description: A plugin from this repo does something wrong.
+labels: [bug]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options: [linear, task-board, other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: Settings › Plugins shows it next to the plugin.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the panel with ⌘K → …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: errors
+    attributes:
+      label: Error message
+      description: The red text in the panel, or the plugin's status in `layer8 get ui:plugins`. Remove any token first.
+      render: text

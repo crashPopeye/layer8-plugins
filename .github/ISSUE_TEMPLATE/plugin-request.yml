@@ -1,0 +1,29 @@
+name: Plugin request
+description: Propose a new plugin, or a feature for an existing one.
+labels: [enhancement]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or service
+      placeholder: Sentry, Jira, PagerDuty…
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What you would do with it in layer8
+      description: For example, "see my open alerts and start a task from one".
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: API and auth
+      description: Does the API allow browser calls (CORS)? Can a user create a personal token? Links help.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to build it myself
