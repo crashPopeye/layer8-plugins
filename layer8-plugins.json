@@ -25,6 +25,13 @@
       "description": "A kanban of every task and sub-task across projects, by workflow step or status",
       "version": "1.0.1",
       "file": "plugins/task-board/index.js"
+    },
+    {
+      "id": "c35f8b6e-9691-4fda-a555-fa05c34fe040",
+      "name": "control-plane",
+      "description": "Every open task by what it needs from you: answer, unblock, send a message, or watch it run",
+      "version": "1.0.0",
+      "file": "plugins/control-plane/index.js"
     }
   ]
 }
