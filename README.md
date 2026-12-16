@@ -16,14 +16,15 @@ Want another one? [Request a plugin](../../issues/new?template=plugin-request.ym
 
 ## Install
 
-In layer8, open **Settings › Plugins**, add the source `crashPopeye/layer8-plugins`, then click **Install** next to a plugin. From the CLI:
+In layer8, open **Settings › Plugins**, add the source `crashPopeye/layer8-plugins`, then click **Install** next to a plugin. From the CLI, read the plugin's `id` from the listing, then install it (here, `linear`):
 
 ```sh
 layer8 do ui:marketplace add-source source=crashPopeye/layer8-plugins
-layer8 do ui:marketplace install source=crashPopeye/layer8-plugins name=linear
+layer8 get ui:marketplace
+layer8 do ui:marketplace install source=crashPopeye/layer8-plugins id=6f1c2a9e-3b7d-4c55-9a40-2d8e7b1f0c11
 ```
 
-The plugin is copied to `~/.layer8/plugins/<name>.js`. When its version changes here, Settings offers an **Update**. Open a plugin's panel from ⌘K, for example "Show Linear issues".
+The plugin is copied to `~/.layer8/plugins/<id>.js`, named after its `id` in [`layer8-plugins.json`](layer8-plugins.json). When its version changes here, Settings offers an **Update**. Open a plugin's panel from ⌘K, for example "Show Linear issues".
 
 ## How it works
 
@@ -33,9 +34,9 @@ sequenceDiagram
   participant GH as this repo (main)
   participant W as layer8 window
   S->>GH: GET layer8-plugins.json
-  GH-->>S: [{id:"6f1c2a9e-…", name:"linear", version:"1.3.0", file:"plugins/linear/index.js", connection:{…}}]
+  GH-->>S: [{id:"6f1c2a9e-…", name:"linear", version:"1.3.1", file:"plugins/linear/index.js", connection:{…}}]
   S->>GH: GET plugins/linear/index.js
-  S->>S: write ~/.layer8/plugins/linear.js
+  S->>S: write ~/.layer8/plugins/6f1c2a9e-….js
   W->>W: import → setup(sdk) → panel "linear", command "linear.show"
 ```
 
@@ -51,8 +52,8 @@ Each entry in `layer8-plugins.json`:
 {
   "id": "6f1c2a9e-3b7d-4c55-9a40-2d8e7b1f0c11",
   "name": "linear",
-  "description": "Your open Linear issues; start a task from one",
-  "version": "1.3.0",
+  "description": "Your open Linear issues, search, the issue linked to the focused task, and start a layer8 task from an issue.",
+  "version": "1.3.1",
   "file": "plugins/linear/index.js",
   "connection": {
     "title": "Linear",
@@ -70,13 +71,13 @@ Each entry in `layer8-plugins.json`:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | A UUID chosen once and never changed. layer8 keys the plugin, its settings and its connection by it. |
+| `id` | yes | A UUID chosen once and never changed. layer8 keys the installed file, the plugin's settings and its connection by it. |
 | `name`, `description`, `version`, `file` | yes | Folder name, Settings text, semver, entry file. |
 | `connection` | no | The OAuth service the plugin calls. layer8 runs the sign-in and keeps the token; the plugin only gets responses. |
 
 ## Privacy
 
-Plugins never hold your tokens. A plugin declares its service in its listing, and you sign in once with its **Connect** button. layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** revokes it.
+Plugins never hold your tokens. A plugin declares its service in its listing, and you sign in once with its **Connect** button. layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** deletes the credential, and revokes it when the listing has a `revokeUrl`. Removing a plugin does the same.
 
 ## Contributing
 
