@@ -5,7 +5,7 @@
       "id": "6f1c2a9e-3b7d-4c55-9a40-2d8e7b1f0c11",
       "name": "linear",
       "description": "Your open Linear issues, search, the issue linked to the focused task, and start a layer8 task from an issue.",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "file": "plugins/linear/index.js",
       "connection": {
         "title": "Linear",
