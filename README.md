@@ -12,6 +12,7 @@ The default plugin source for [layer8](https://github.com/crashPopeye/layer8): p
 | [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md`. A badge marks linked tasks, and the panel shows the focused task's issue, refreshing `01-ticket.md` with its state, labels and comments | Its own Linear connection: **Connect**, approve in Linear, done |
 | [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
 | [`curl8`](plugins/curl8/) | A small HTTP client: send a request with headers, a body and a bearer token, and see the status, time, size, headers and body. Paste a curl command in the URL field to fill in the form | An API that allows browser calls (CORS) |
+| [`control-plane`](plugins/control-plane/) | Every open task and sub-task, live, grouped by what it needs from you. Message an idle task, start a paused workflow's next step, or read a pending approval or question and open its session to answer | Nothing |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
 
