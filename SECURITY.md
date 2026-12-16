@@ -10,7 +10,7 @@ Please include the plugin and its version, what an attacker could do, and steps 
 
 ## In scope
 
-- A plugin that asks for, stores or sends a token instead of using `sdk.connection`
+- A plugin that asks for, stores or sends a token instead of using `sdk.connection`. `curl8` may ask for a token and send it in the user's requests, but storing it is in scope
 - A plugin that loads or runs remote code
 - Injection from API data into the panel, for example an issue title rendered as HTML
 - A change to `layer8-plugins.json` that points a listing at a file outside this repo

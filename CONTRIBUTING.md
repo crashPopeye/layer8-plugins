@@ -60,7 +60,7 @@ The validator checks the items marked ✓. Reviewers check the rest.
 - ✓ **The first line is a doc comment**: `/** Name: what it does */`. Add no other comments unless an algorithm is genuinely complex.
 - **UI**: use `const h = React.createElement` and small function components. Use only `sdk.ui` components and the theme tokens (`bg-card`, `text-muted-foreground`, `text-ok`, `text-wait`, `text-bad`), never hard-coded colours. Fill the panel with `h-full`.
 - **Ids**: the panel id is the plugin name, and the ⌘K command is `<name>.show`.
-- **Credentials**: never ask the user to paste a token or key, and never store one. Declare the service in the listing's `connection` (below), call `sdk.connection()` in `setup`, then `.fetch(path, init)` with a path relative to `connection.api`. Use `.use()` for the state, and when it is not `connected`, show a **Connect** button that calls `.connect()`.
+- **Credentials**: never ask the user to paste a token or key, and never store one. Declare the service in the listing's `connection` (below), call `sdk.connection()` in `setup`, then `.fetch(path, init)` with a path relative to `connection.api`. Use `.use()` for the state, and when it is not `connected`, show a **Connect** button that calls `.connect()`. One exception: an HTTP client such as `curl8`, where the user chooses the URL, can't declare a connection. It may offer a token field, if the token stays in memory, is never saved, logged or written to a node, and goes only into the requests the user sends.
 - ✓ **`connection`**, when the plugin calls an OAuth service: `title`, `api`, and `oauth` with `clientId`, `authorizeUrl`, `tokenUrl`, optional `revokeUrl` and `scopes`. Every URL is `https://`. To set it up:
   1. Create an OAuth app with the provider and make it **public** (PKCE, no client secret). The client id is public and belongs in the listing; never add a secret.
   2. Register the callback `http://127.0.0.1:7979/oauth/callback/<id>`, with your plugin's `id`.
@@ -102,7 +102,7 @@ A reviewer looks for:
 
 | Area | Question |
 |---|---|
-| Safety | Does it reach its service only through `sdk.connection`, with no token prompt or stored key? Does the plugin load any remote code? |
+| Safety | Does it reach its service only through `sdk.connection`, with no token prompt or stored key (except an in-memory token in an HTTP client)? Does the plugin load any remote code? |
 | Rules | Does it use theme tokens only, the right ids, a Connect button when the connection isn't connected, and errors in `text-bad`? |
 | Scope | Does it do one thing well, in about 150 lines? |
 | Works | Does it load, and does the main flow work against the real API? |

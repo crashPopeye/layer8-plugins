@@ -11,6 +11,7 @@ The default plugin source for [layer8](https://github.com/crashPopeye/layer8): p
 |---|---|---|
 | [`linear`](plugins/linear/) | Your open Linear issues and search. Start a layer8 task from an issue, linked, with the issue as `01-ticket.md`. A badge marks linked tasks, and the panel shows the focused task's issue, refreshing `01-ticket.md` with its state, labels and comments | Its own Linear connection: **Connect**, approve in Linear, done |
 | [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
+| [`curl8`](plugins/curl8/) | A small HTTP client: send a request with headers, a body and a bearer token, and see the status, time, size, headers and body. Paste a curl command in the URL field to fill in the form | An API that allows browser calls (CORS) |
 | [`control-plane`](plugins/control-plane/) | Every open task and sub-task, live, grouped by what it needs from you. Message an idle task, start a paused workflow's next step, or read a pending approval or question and open its session to answer | Nothing |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
@@ -78,7 +79,9 @@ Each entry in `layer8-plugins.json`:
 
 ## Privacy
 
-Plugins never hold your tokens. A plugin declares its service in its listing, and you sign in once with its **Connect** button. layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** deletes the credential, and revokes it when the listing has a `revokeUrl`. Removing a plugin does the same.
+Plugins never hold your tokens, with one exception: `curl8`. A plugin declares its service in its listing, and you sign in once with its **Connect** button. layer8 keeps the credential in the macOS Keychain. A plugin calls the service through layer8, which adds the credential, so the plugin only ever sees the response. Nothing goes through this repo or through any server of ours. **Settings › Connections** shows which plugins use each connection, and **Disconnect** deletes the credential, and revokes it when the listing has a `revokeUrl`. Removing a plugin does the same.
+
+`curl8` sends requests to any URL you type, so it has no connection. A token you enter there stays in memory until layer8 or the plugin reloads, and is never saved. Other plugins run in the same window, so it isn't isolated from them.
 
 ## Contributing
 
