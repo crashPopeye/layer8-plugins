@@ -25,6 +25,13 @@
       "description": "A kanban of every task and sub-task across projects, by workflow step or status",
       "version": "1.0.1",
       "file": "plugins/task-board/index.js"
+    },
+    {
+      "id": "795ed338-5a56-49e4-b4ed-409312d7194c",
+      "name": "curl8",
+      "description": "A small HTTP client: send a request with headers, a body and a bearer token, or paste a curl command, and read the response",
+      "version": "1.0.0",
+      "file": "plugins/curl8/index.js"
     }
   ]
 }
