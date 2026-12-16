@@ -33,6 +33,14 @@ flowchart LR
    cp plugins/<name>/index.js ~/.layer8/plugins/<name>.js
    layer8 get ui:plugins      # your plugin: status "loaded", panel <name>, command <name>.show
    ```
+   A file you copy there yourself has its file name as its id, and no listing, so it has no connection. Delete it when you are done. In these cases, do this instead:
+
+   | Your plugin | Try it with |
+   |---|---|
+   | Is already installed from a source | Copy over the installed file, `~/.layer8/plugins/<id>.js`. It keeps its connection, and a `<name>.js` next to it would load the plugin twice. Install it again to get the released version back |
+   | Has a `connection` and isn't installed | Push your branch, then `layer8 do ui:marketplace install source=<you>/layer8-plugins@<branch> id=<id>` |
+
+   Don't uninstall a plugin just to test it: that signs you out of its service and deletes the credential.
 4. Run the same check as CI, against `main` so it can catch a missing version bump:
    ```sh
    node scripts/validate.mjs origin/main
@@ -47,7 +55,7 @@ The validator checks the items marked ✓. Reviewers check the rest.
 
 - ✓ **One folder**, `plugins/<name>/`, where `name` is lowercase letters, digits and `-`. Nothing else goes in `plugins/`, and a plugin never touches another plugin's folder. Its entry is `plugins/<name>/index.js`: the only file layer8 installs. It is an ES module with `export default function setup(sdk)`. It has no `import` and no build step: everything comes from `sdk`. Read the SDK with `layer8 get ui:plugins`.
 - ✓ **Listed** in `layer8-plugins.json` as `{id, name, description, version, file}`, with `file` set to `plugins/<name>/index.js` and a size of at most 1 MB.
-- ✓ **A stable `id`**: a lowercase UUID (`uuidgen | tr A-Z a-z`), unique in the index, chosen once and never changed. layer8 keys the plugin's settings and connection by it.
+- ✓ **A stable `id`**: a lowercase UUID (`uuidgen | tr A-Z a-z`), unique in the index, chosen once and never changed. layer8 keys the installed file (`~/.layer8/plugins/<id>.js`), the plugin's settings and its connection by it.
 - ✓ **Bump `version`** (semver) on every change in the folder. Settings offers users an Update only when the version changes. Use a patch bump for fixes, a minor bump for features, and a major bump when you break saved settings.
 - ✓ **The first line is a doc comment**: `/** Name: what it does */`. Add no other comments unless an algorithm is genuinely complex.
 - **UI**: use `const h = React.createElement` and small function components. Use only `sdk.ui` components and the theme tokens (`bg-card`, `text-muted-foreground`, `text-ok`, `text-wait`, `text-bad`), never hard-coded colours. Fill the panel with `h-full`.
@@ -86,7 +94,7 @@ export default function setup(sdk) {
 
 Then add a row to the plugin table in [README.md](README.md).
 
-Before you build on an API, check that it answers browser `fetch` calls (CORS) from the layer8 window. If it doesn't, the plugin can't call it directly. Say so in the plugin request issue.
+Calls through `sdk.connection()` go through layer8, so the API doesn't need to allow browser calls (CORS). If your plugin calls a public API with plain `fetch` instead, check that it answers from the layer8 window. If it doesn't, the plugin can't call it directly. Say so in the plugin request issue.
 
 ## Reviews
 
