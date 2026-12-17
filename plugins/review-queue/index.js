@@ -173,7 +173,7 @@ queue="$(gh api graphql -f query=${quote(query)} --jq ${quote(compact)})" &&
         h("span", { className: "shrink-0 font-mono text-[11px] text-muted-foreground" }, `#${pr.number}`),
         h("span", { className: "min-w-0 flex-1 truncate", title: pr.title }, pr.title),
         pr.draft && h(ui.Badge, null, "Draft"),
-        pr.task && h(IconButton, { icon: icons.SquareArrowOutUpRight, label: "Go to its task", onClick: () => sdk.focus(pr.task) }),
+        pr.task && h(IconButton, { icon: icons.ArrowRight, label: "Go to its task", onClick: () => sdk.focus(pr.task) }),
         h(IconButton, { icon: icons.ExternalLink, label: "Open on GitHub", onClick: () => sdk.openUrl(pr.url) }),
       ),
       h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground" },
