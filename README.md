@@ -13,6 +13,7 @@ The default plugin source for [layer8](https://github.com/crashPopeye/layer8): p
 | [`task-board`](plugins/task-board/) | A kanban of every task and sub-task across your projects, in columns by workflow step or status, with PR checks | Nothing |
 | [`curl8`](plugins/curl8/) | A small HTTP client: send a request with headers, a body and a bearer token, and see the status, time, size, headers and body. Paste a curl command in the URL field to fill in the form | An API that allows browser calls (CORS) |
 | [`control-plane`](plugins/control-plane/) | Every open task and sub-task, live, grouped by what it needs from you. Message an idle task, start a paused workflow's next step, or read a pending approval or question and open its session to answer | Nothing |
+| [`review-queue`](plugins/review-queue/) | Your open pull requests and those awaiting your review, with checks and open threads. Fix CI, fix comments or review one in a layer8 task | `gh` signed in. **Refresh** runs it in a small Haiku session, in a task called “Review queue sync” |
 
 Want another one? [Request a plugin](../../issues/new?template=plugin-request.yml) or [build it](CONTRIBUTING.md).
 

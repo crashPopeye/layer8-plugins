@@ -39,6 +39,13 @@
       "description": "Every open task by what it needs from you: answer, unblock, send a message, or watch it run",
       "version": "1.0.0",
       "file": "plugins/control-plane/index.js"
+    },
+    {
+      "id": "ffd39bba-1f3b-42ec-ab04-edf71a6908d8",
+      "name": "review-queue",
+      "description": "Your open pull requests and those awaiting your review; fix CI, fix comments or review one in a layer8 task",
+      "version": "1.0.0",
+      "file": "plugins/review-queue/index.js"
     }
   ]
 }
