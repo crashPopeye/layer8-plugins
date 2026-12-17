@@ -168,19 +168,19 @@ queue="$(gh api graphql -f query=${quote(query)} --jq ${quote(compact)})" &&
     };
     return h(
       "div",
-      { className: "grid gap-1 rounded-md border bg-card p-2" },
+      { className: "flex flex-col gap-1 rounded-md border bg-card p-2" },
       h("div", { className: "flex items-center gap-2" },
         h("span", { className: "shrink-0 font-mono text-[11px] text-muted-foreground" }, `#${pr.number}`),
-        h("span", { className: "min-w-0 flex-1 truncate", title: pr.title }, pr.title),
-        pr.draft && h(ui.Badge, null, "Draft"),
+        h("span", { className: "line-clamp-2 min-w-0 flex-1 break-words", title: pr.title }, pr.title),
         pr.task && h(IconButton, { icon: icons.ArrowRight, label: "Go to its task", onClick: () => sdk.focus(pr.task) }),
         h(IconButton, { icon: icons.ExternalLink, label: "Open on GitHub", onClick: () => sdk.openUrl(pr.url) }),
       ),
       h("div", { className: "flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground" },
-        h("span", { className: "truncate" }, byline),
+        h("span", { className: "min-w-0 truncate", title: byline }, byline),
+        pr.draft && h(ui.Badge, null, "Draft"),
         pr.checksState && h("span", { className: checkTone[pr.checksState] }, `checks ${pr.checksState}`),
         pr.unresolvedThreads > 0 && h("span", null, threads(pr.unresolvedThreads)),
-        h("span", { className: "ml-auto flex gap-1" },
+        h("span", { className: "ml-auto flex flex-wrap justify-end gap-1" },
           shortcuts.map((shortcut) => h(Shortcut, { key: shortcut.label, pr, shortcut, busy, onStart }))),
       ),
     );
@@ -189,7 +189,7 @@ queue="$(gh api graphql -f query=${quote(query)} --jq ${quote(compact)})" &&
   function Section({ title, empty, children }) {
     return h(
       "section",
-      { className: "grid gap-2" },
+      { className: "flex flex-col gap-2" },
       h("h3", { className: "text-[11px] text-muted-foreground" }, `${title} · ${children.length}`),
       children.length ? children : h("p", { className: "text-muted-foreground" }, empty),
     );
@@ -218,12 +218,12 @@ queue="$(gh api graphql -f query=${quote(query)} --jq ${quote(compact)})" &&
     return h(
       ui.ScrollArea,
       { className: "h-full" },
-      h("div", { className: "grid gap-4 p-3" },
+      h("div", { className: "flex flex-col gap-4 p-3" },
         h("div", { className: "flex items-center gap-2 text-muted-foreground" },
           h("span", { className: "min-w-0 flex-1 truncate" }, queue ? `Read ${new Date(queue.syncedAt).toLocaleString()}` : "Not read from GitHub yet"),
           h(ui.Button, { variant: "outline", size: "xs", disabled: syncing, onClick: refresh }, syncing ? "Reading…" : "Refresh")),
-        session?.status === "waiting" && h("div", { className: "flex items-center gap-2 text-wait" }, "The refresh needs your approval.", openSession),
-        error && h("div", { className: "flex items-center gap-2 text-bad" }, error, openSession),
+        session?.status === "waiting" && h("div", { className: "flex flex-wrap items-center gap-2 text-wait" }, "The refresh needs your approval.", openSession),
+        error && h("div", { className: "flex flex-wrap items-center gap-2 text-bad" }, h("span", { className: "min-w-0 break-words" }, error), openSession),
         lists && h(Section, { title: "My open PRs", empty: "No open pull requests." },
           lists.mine.map((pr) => h(Row, { key: pr.url, pr, byline: pr.repo, shortcuts: fixesFor(pr), onStarted: place }))),
         lists && h(Section, { title: "Awaiting my review", empty: "Nothing to review." },
